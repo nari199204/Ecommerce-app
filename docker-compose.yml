@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  user-service:
+    build: ./services/user-service
+    ports:
+      - "6010:6010"
+
+  catalog-service:
+    build: ./services/catalog-service
+    ports:
+      - "6011:6011"
+
+  inventory-service:
+    build: ./services/inventory-service
+    ports:
+      - "6012:6012"
+
+  cart-service:
+    build: ./services/cart-service
+    ports:
+      - "6013:6013"
+
+  order-service:
+    build: ./services/order-service
+    ports:
+      - "6014:6014"
+
+  payment-service:
+    build: ./services/payment-service
+    ports:
+      - "6015:6015"
+
+  notification-service:
+    build: ./services/notification-service
+    ports:
+      - "6016:6016"
+
+  media-service:
+    build: ./services/media-service
+    ports:
+      - "6017:6017"
+
+  gateway:
+    build: ./gateway
+    environment:
+      USER_SERVICE_URL: http://user-service:6010
+      CATALOG_SERVICE_URL: http://catalog-service:6011
+      INVENTORY_SERVICE_URL: http://inventory-service:6012
+      CART_SERVICE_URL: http://cart-service:6013
+      ORDER_SERVICE_URL: http://order-service:6014
+      PAYMENT_SERVICE_URL: http://payment-service:6015
+      NOTIFICATION_SERVICE_URL: http://notification-service:6016
+      MEDIA_SERVICE_URL: http://media-service:6017
+    depends_on:
+      - user-service
+      - catalog-service
+      - inventory-service
+      - cart-service
+      - order-service
+      - payment-service
+      - notification-service
+      - media-service
+    ports:
+      - "7000:7000"
+
+  web-frontend:
+    build:
+      context: ./web-frontend
+      args:
+        VITE_GATEWAY_URL: http://localhost:7000
+    depends_on:
+      - gateway
+    ports:
+      - "3000:3000"
